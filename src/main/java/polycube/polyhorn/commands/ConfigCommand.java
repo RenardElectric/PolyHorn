@@ -1,6 +1,6 @@
 package polycube.polyhorn.commands;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -10,8 +10,6 @@ import polycube.polycore.commands.PolyCommand;
 import polycube.polycore.text.TextComponents;
 import polycube.polyhorn.Config;
 import polycube.polyhorn.PolyHorn;
-
-import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 
 public class ConfigCommand extends PolyCommand {
     public ConfigCommand() {
@@ -27,7 +25,7 @@ public class ConfigCommand extends PolyCommand {
         return super.getCommand(name)
                 .then(Commands.literal("horn_cooldown")
                         .executes(this::getHornCooldown)
-                        .then(Commands.argument("value", IntegerArgumentType.integer(Config.HRN_COOLDOWN_MIN, Config.HRN_COOLDOWN_MAX))
+                        .then(Commands.argument("value", IntegerArgument.integer(Config.HRN_COOLDOWN_MIN, Config.HRN_COOLDOWN_MAX))
                                 .executes(this::setHornCooldown)
                         )
                 );
@@ -43,7 +41,7 @@ public class ConfigCommand extends PolyCommand {
     }
 
     private int setHornCooldown(CommandContext<CommandSourceStack> ctx) {
-        int value = getInteger(ctx, "value");
+        int value = IntegerArgument.getInteger(ctx, "value");
         int oldValue = PolyHorn.config().getHornCooldown();
         return PolyHorn.config().setHornCooldown(value).ifError(err ->
                 ctx.getSource().sendFailure(textComponents.error("Failed to set horn cooldown: " + err.message()))
