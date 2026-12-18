@@ -239,8 +239,7 @@ first, then `build`.
 | `src/main/java/polycube/polyhorn`          | Horn definitions, teleportation behavior, commands and persistent configuration |
 | `src/client/java/polycube/polyhorn/client` | Data generation entrypoint and generated item-model helpers                     |
 | `src/main/resources`                       | Fabric metadata, access widener, textures and packaged assets                   |
-| `.github/workflows`                        | Build and release automation                                                    |
-| `.github/scripts`                          | Shared CI metadata, release and summary scripts                                 |
+| `.github/workflows`                        | [minecraft-ci](https://github.com/RenardElectric/minecraft-ci) callers          |
 
 Before submitting a change, run both build commands above and confirm there are no errors.
 
