@@ -71,7 +71,7 @@ public final class HornEvents {
                 false,
                 TeleportTransition.DO_NOTHING
         );
-        teleport(player, stack, transition);
+        if (!teleport(player, stack, transition)) return;
         PolyHorn.LOGGER.debug(
                 "Player {} used Horn of Origin to teleport to their spawn point at {} in dimension {}",
                 player.getName().getString(),
@@ -108,7 +108,7 @@ public final class HornEvents {
         }
 
         notify(player, "Teleporting...");
-        teleport(player, stack, transition.get());
+        if (!teleport(player, stack, transition.get())) return;
         PolyHorn.LOGGER.debug(
                 "Player {} used Horn of Return to teleport to {} in dimension {}",
                 player.getName().getString(),
@@ -146,14 +146,18 @@ public final class HornEvents {
         stack.set(DataComponents.LORE, new ItemLore(lines));
     }
 
-    private static void teleport(
+    private static boolean teleport(
             ServerPlayer player,
             ItemStack stack,
             TeleportTransition transition
     ) {
-        player.teleport(transition);
+        if (player.teleport(transition) == null) {
+            notify(player, "Unable to teleport!");
+            return false;
+        }
         player.resetFallDistance();
-        player.getCooldowns().addCooldown(stack, PolyHorn.config().getHornCooldown());
+        int cooldown = PolyHorn.config().getHornCooldown();
+        if (cooldown > 0) player.getCooldowns().addCooldown(stack, cooldown);
         transition.newLevel().playSound(
                 null,
                 transition.position().x,
@@ -162,6 +166,7 @@ public final class HornEvents {
                 SoundEvents.PLAYER_TELEPORT,
                 player.getSoundSource()
         );
+        return true;
     }
 
     private static void notify(Player player, String message) {
